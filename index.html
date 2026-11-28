@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Srihari Thota</title>
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  /* Interactive single-page resume: animated canvas hero + cursor spotlight, scroll reveals,
+     count-up stats, a line-graph journey timeline + clickable details modal, cmd-K palette.
+     Palette: cool paper neutrals, deep slate ink, teal accent. */
+  :root {
+    --bg: #f4f5f6;
+    --surface: #ffffff;
+    --ink: #141b22;
+    --muted: #5c6670;
+    --faint: #8b949d;
+    --accent: #0e7c74;
+    --accent-2: #1a9e8f;
+    --accent-soft: #e2efed;
+    --line: #e3e6e9;
+    --shadow: 0 1px 2px rgba(20,27,34,.05), 0 8px 24px rgba(20,27,34,.06);
+    --display: "Fraunces", Georgia, serif;
+    --body: "IBM Plex Sans", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1317;
+      --surface: #161d23;
+      --ink: #eef2f4;
+      --muted: #9aa6b0;
+      --faint: #6b7883;
+      --accent: #35b7ac;
+      --accent-2: #4ad0c3;
+      --accent-soft: #15302d;
+      --line: #263038;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.4);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1317;
+    --surface: #161d23;
+    --ink: #eef2f4;
+    --muted: #9aa6b0;
+    --faint: #6b7883;
+    --accent: #35b7ac;
+    --accent-2: #4ad0c3;
+    --accent-soft: #15302d;
+    --line: #263038;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.4);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--body); font-size: 16px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 0 24px; }
+  a { color: var(--accent); }
+
+  .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+  .js .reveal.in { opacity: 1; transform: none; }
+  .js .reveal.d1 { transition-delay: .06s; }
+  .js .reveal.d2 { transition-delay: .12s; }
+  .js .reveal.d3 { transition-delay: .18s; }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; animation: none !important; }
+    .js .reveal { opacity: 1; transform: none; }
+  }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    backdrop-filter: saturate(140%) blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 14px; }
+  .brand { font-family: var(--display); font-weight: 600; font-size: 1.05rem; letter-spacing: -.01em; }
+  nav { display: flex; align-items: center; gap: 20px; }
+  .nav-links { display: flex; gap: 20px; }
+  nav a { color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 500; }
+  nav a:hover { color: var(--ink); }
+  @media (max-width: 720px) { .nav-links { display: none; } }
+
+  .icon-btn {
+    appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+    height: 36px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center;
+    justify-content: center; gap: 6px; font-family: var(--body); font-size: .85rem; font-weight: 500; padding: 0 10px;
+  }
+  .icon-btn.sq { width: 36px; padding: 0; font-size: 1rem; }
+  .icon-btn:hover { color: var(--ink); border-color: var(--accent); }
+  kbd { font-family: var(--body); font-size: .72rem; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; color: var(--faint); }
+  @media (max-width: 680px) { .cmd-hint .lbl { display: none; } .cmd-hint kbd { display: none; } }
+
+  /* Hero */
+  .hero { position: relative; padding: 72px 0 44px; overflow: hidden; }
+  #bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+  .spotlight {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .4s ease;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 30%), color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%);
+  }
+  .hero:hover .spotlight { opacity: 1; }
+  .hero .wrap { position: relative; z-index: 2; }
+
+  /* Spotlight on marked sections (about, beyond work) */
+  .spot { position: relative; }
+  .spot > .spotlight { z-index: 0; }
+  .spot > *:not(.spotlight) { position: relative; z-index: 1; }
+  .spot:hover > .spotlight { opacity: 1; }
+
+  .eyebrow {
+    display: inline-block; font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-soft); padding: 5px 11px; border-radius: 999px;
+  }
+  h1 {
+    font-family: var(--display); font-weight: 600; letter-spacing: -.02em;
+    font-size: clamp(2.7rem, 9vw, 4.3rem); line-height: 1.0; margin: 20px 0 14px; text-wrap: balance;
+    background: linear-gradient(120deg, var(--ink), color-mix(in srgb, var(--accent) 70%, var(--ink)));
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .lede { font-size: clamp(1.05rem, 2.6vw, 1.28rem); color: var(--muted); max-width: 60ch; margin: 0 0 28px; }
+  .lede strong { color: var(--ink); font-weight: 500; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; text-decoration: none; cursor: pointer;
+    font-family: var(--body); font-weight: 500; font-size: .95rem; padding: 11px 18px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink); transition: transform .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover { filter: brightness(1.07); }
+  .btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Stats */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+    background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin: 44px 0 0;
+  }
+  @media (max-width: 620px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat { background: var(--surface); padding: 22px 18px; transition: background .2s ease; }
+  .stat:hover { background: var(--accent-soft); }
+  .stat .num {
+    font-family: var(--display); font-weight: 600; font-size: 1.95rem; letter-spacing: -.02em;
+    color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .stat .lbl { color: var(--muted); font-size: .84rem; margin-top: 8px; line-height: 1.35; }
+
+  /* Sections */
+  section { padding: 50px 0; border-top: 1px solid var(--line); }
+  .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 28px; }
+  .sec-head h2 { font-family: var(--display); font-weight: 600; font-size: 1.55rem; letter-spacing: -.01em; margin: 0; }
+  .sec-head .idx { color: var(--faint); font-size: .85rem; font-variant-numeric: tabular-nums; font-weight: 500; }
+  .sec-hint { color: var(--faint); font-size: .82rem; margin-left: auto; font-weight: 500; }
+  @media (max-width: 560px) { .sec-hint { display: none; } }
+
+  .about p { font-size: 1.08rem; max-width: 64ch; }
+  .about p + p { margin-top: 1rem; color: var(--muted); }
+
+  /* ===== Journey line graph ===== */
+  .chart-legend { display: flex; gap: 20px; margin-bottom: 16px; color: var(--muted); font-size: .85rem; }
+  .chart-legend span { display: inline-flex; align-items: center; }
+  .chart-legend i.lg { width: 13px; height: 13px; margin-right: 7px; border: 2.5px solid var(--accent); background: var(--surface); }
+  .chart-legend i.lg-work { border-radius: 50%; }
+  .chart-legend i.lg-edu { border-radius: 2px; transform: rotate(45deg); }
+  .chart-legend i.lg-life { border-radius: 50%; background: var(--accent); }
+
+  .chart-wrap { position: relative; overflow-x: auto; overflow-y: hidden; padding: 6px 0 2px; }
+  .chart { width: 100%; min-width: 600px; height: auto; display: block; }
+  .chart .axis { stroke: var(--faint); stroke-width: 2; }
+  .chart .axis-arrow { fill: var(--faint); }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  .chart .spark { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .area { fill: var(--accent); opacity: .06; }
+  .pt { cursor: pointer; }
+  .pt .dot { fill: var(--surface); stroke: var(--accent); stroke-width: 3.5; transition: r .18s ease, stroke-width .18s ease; }
+  .pt-life .dot { fill: var(--accent); }
+  .pt .halo { fill: var(--accent); opacity: 0; transition: opacity .2s ease; }
+  .pt:hover .halo, .pt:focus-visible .halo { opacity: .15; }
+  .pt:hover .dot, .pt:focus-visible .dot { stroke-width: 4.5; }
+  .pt:hover circle.dot, .pt:focus-visible circle.dot { r: 8.5; }
+  .pt .xlabel { fill: var(--muted); font-size: 13px; font-family: var(--body); font-weight: 500; }
+  .pt:hover .xlabel, .pt:focus-visible .xlabel { fill: var(--ink); }
+  .pt:focus-visible { outline: none; }
+  .pt:focus-visible .dot { stroke: var(--accent-2); }
+
+  .chart-tip {
+    position: absolute; z-index: 5; pointer-events: none; transform: translate(-50%, -118%);
+    background: var(--ink); color: var(--bg); font-size: .8rem; padding: 8px 12px; border-radius: 10px;
+    max-width: 260px; text-align: left; line-height: 1.4;
+    box-shadow: 0 8px 24px rgba(0,0,0,.28);
+  }
+  .chart-tip b { display: block; font-size: .87rem; margin-bottom: 1px; }
+  .chart-tip::after { content: ""; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: 6px solid transparent; border-top-color: var(--ink); }
+
+  /* Clickable vertical timeline (leadership) */
+  .timeline { position: relative; display: grid; gap: 16px; padding-left: 28px; }
+  .timeline::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+  .tl-item {
+    position: relative; width: 100%; text-align: left; cursor: pointer; color: inherit; font-family: var(--body);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px;
+    box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 5px;
+    transition: transform .18s ease, border-color .18s ease;
+  }
+  .tl-item:hover, .tl-item:focus-visible { transform: translateY(-3px); border-color: var(--accent); }
+  .tl-item::before {
+    content: ""; position: absolute; left: -28px; top: 24px; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--surface); border: 2px solid var(--accent); box-shadow: 0 0 0 4px var(--bg);
+    transition: transform .2s ease, background .2s ease;
+  }
+  .tl-item:hover::before, .tl-item:focus-visible::before { transform: scale(1.22); background: var(--accent); }
+  .tl-when { color: var(--accent); font-size: .76rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+  .tl-title { font-weight: 600; font-size: 1.08rem; }
+  .tl-org { color: var(--muted); font-size: .95rem; }
+  .tl-teaser { color: var(--muted); font-size: .92rem; margin-top: 2px; }
+  .tl-more { margin-top: 6px; color: var(--accent); font-size: .83rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+  .tl-more svg { transition: transform .2s ease; }
+  .tl-item:hover .tl-more svg { transform: translateX(3px); }
+
+  /* Cards (projects) */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; box-shadow: var(--shadow); transition: transform .18s ease, border-color .18s ease; }
+  .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .card .deg { font-weight: 600; font-size: 1.05rem; }
+  .card .sch { color: var(--muted); margin-top: 6px; font-size: .95rem; }
+  .card .yr { color: var(--faint); font-size: .85rem; margin-top: 10px; font-variant-numeric: tabular-nums; }
+
+  /* Projects editorial list */
+  .plist { border-top: 1px solid var(--line); }
+  .prow { display: grid; grid-template-columns: 140px 1fr auto; gap: 28px; align-items: start; padding: 22px 6px; border-bottom: 1px solid var(--line); transition: background .2s ease; }
+  .prow:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+  .prow-when { color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding-top: 3px; letter-spacing: .02em; }
+  .prow-main { padding-left: 24px; border-left: 1px solid var(--line); }
+  .prow-title { font-weight: 600; font-size: 1.1rem; }
+  .prow-desc { color: var(--muted); font-size: .95rem; margin-top: 7px; max-width: 62ch; }
+  .prow-arrow { align-self: center; color: var(--faint); font-size: 1.15rem; transition: transform .2s ease, color .2s ease; }
+  .prow:hover .prow-arrow { color: var(--accent); transform: translateX(4px); }
+  @media (max-width: 560px) {
+    .prow { grid-template-columns: 1fr auto; gap: 14px 16px; }
+    .prow-when { grid-column: 1 / -1; }
+    .prow-main { padding-left: 0; border-left: 0; }
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip {
+    background: var(--surface); border: 1px solid var(--line); color: var(--ink); cursor: default;
+    padding: 9px 14px; border-radius: 999px; font-size: .9rem; font-weight: 500; transition: transform .15s ease, border-color .15s ease, background .15s ease, color .15s ease;
+  }
+  .chip:hover { transform: translateY(-2px); border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+  /* Contact */
+  .contact-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 34px; box-shadow: var(--shadow); text-align: center; }
+  .contact-card h2 { font-family: var(--display); font-weight: 600; font-size: 1.7rem; margin: 0 0 8px; }
+  .contact-card p { color: var(--muted); margin: 0 0 22px; }
+  .contact-links { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .copy { position: relative; }
+  .copy.copied::after {
+    content: "Copied"; position: absolute; left: 50%; top: -34px; transform: translateX(-50%);
+    background: var(--ink); color: var(--bg); font-size: .75rem; padding: 4px 9px; border-radius: 6px; white-space: nowrap;
+  }
+
+  footer { padding: 30px 0 60px; color: var(--faint); font-size: .85rem; text-align: center; }
+
+  /* Details modal */
+  .modal { position: fixed; inset: 0; z-index: 120; display: none; align-items: center; justify-content: center; padding: 24px; }
+  .modal.open { display: flex; }
+  .modal-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--ink) 48%, transparent); backdrop-filter: blur(4px); }
+  .modal-box {
+    position: relative; width: 100%; max-width: 720px; max-height: 88vh; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+    box-shadow: 0 24px 70px rgba(0,0,0,.35); padding: 40px 46px 46px; animation: pop .2s ease;
+  }
+  @media (max-width: 620px) { .modal-box { padding: 30px 26px 32px; border-radius: 16px; } }
+  @keyframes pop { from { transform: translateY(-8px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border-radius: 9px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--muted); cursor: pointer; font-size: 1.2rem; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .modal-close:hover { color: var(--ink); border-color: var(--accent); }
+  .modal-eyebrow { display: inline-block; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; }
+  .modal-body h3 { font-family: var(--display); font-weight: 600; font-size: 1.8rem; margin: 16px 0 5px; letter-spacing: -.01em; }
+  .modal-org { color: var(--muted); font-weight: 500; }
+  .modal-when { color: var(--faint); font-size: .85rem; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .modal-body ul { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+  .modal-body li { position: relative; padding-left: 22px; color: var(--muted); font-size: 1.03rem; line-height: 1.6; }
+  .modal-body li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 2px; background: var(--accent); opacity: .6; }
+  .modal-body li b { color: var(--ink); font-weight: 600; }
+  .exp-role { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .exp-role.first { margin-top: 20px; padding-top: 0; border-top: 0; }
+  .exp-role-h { font-family: var(--display); font-weight: 600; font-size: 1.32rem; letter-spacing: -.01em; }
+  .exp-role-meta { color: var(--accent); font-size: .84rem; font-weight: 600; margin-top: 3px; }
+
+  /* Experience section (full page) */
+  .xp-role { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px 26px; box-shadow: var(--shadow); transition: border-color .18s ease; }
+  .xp-role + .xp-role { margin-top: 16px; }
+  .xp-role:hover { border-color: var(--accent); }
+  .xp-role-h { font-family: var(--display); font-weight: 600; font-size: 1.3rem; letter-spacing: -.01em; }
+  .xp-role-meta2 { color: var(--accent); font-size: .85rem; font-weight: 600; margin-top: 4px; }
+  .xp-role ul { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 11px; }
+  .xp-role li { position: relative; padding-left: 20px; color: var(--muted); font-size: 1rem; line-height: 1.6; }
+  .xp-role li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 2px; background: var(--accent); opacity: .6; }
+  .xp-role li b { color: var(--ink); font-weight: 600; }
+  .xp-head { width: 100%; text-align: left; background: none; border: 0; cursor: pointer; color: inherit; font-family: var(--body); padding: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .xp-head-text { display: flex; flex-direction: column; gap: 4px; }
+  .xp-role-h { transition: color .2s ease; }
+  .xp-head:hover .xp-role-h { color: var(--accent); }
+  .xp-chev { color: var(--faint); transition: transform .3s ease; flex-shrink: 0; }
+  .xp-role.open .xp-chev { transform: rotate(180deg); color: var(--accent); }
+  .xp-body { overflow: hidden; height: 0; transition: height .35s cubic-bezier(.2,.7,.2,1); }
+
+  /* Command palette */
+  .palette { position: fixed; inset: 0; z-index: 130; display: none; align-items: flex-start; justify-content: center; padding: 14vh 20px 20px; }
+  .palette.open { display: flex; }
+  .palette-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--ink) 40%, transparent); backdrop-filter: blur(3px); }
+  .palette-box {
+    position: relative; width: 100%; max-width: 480px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.3); overflow: hidden; animation: pop .18s ease;
+  }
+  .palette-box input {
+    width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink);
+    font-family: var(--body); font-size: 1rem; padding: 16px 18px; outline: none;
+  }
+  .palette-list { max-height: 300px; overflow-y: auto; padding: 6px; }
+  .pal-item { display: flex; align-items: center; gap: 12px; padding: 11px 13px; border-radius: 9px; cursor: pointer; color: var(--ink); font-size: .95rem; }
+  .pal-item .pk { margin-left: auto; color: var(--faint); font-size: .78rem; }
+  .pal-item.active, .pal-item:hover { background: var(--accent-soft); color: var(--accent); }
+  .pal-empty { padding: 18px; color: var(--faint); text-align: center; font-size: .9rem; }
+
+  #progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); z-index: 60; transition: width .1s linear; }
+
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <div id="progress"></div>
+
+  <header>
+    <div class="wrap bar">
+      <span class="brand">Srihari&nbsp;Thota</span>
+      <nav>
+        <span class="nav-links">
+          <a href="#journey">Journey</a>
+          <a href="#experience">Experience</a>
+          <a href="#projects">Projects</a>
+          <a href="#" id="navVentures" data-modal="m-ventures">Ventures</a>
+          <a href="#leadership">Leadership</a>
+          <a href="#skills">Skills</a>
+          <a href="#contact">Contact</a>
+        </span>
+        <button class="icon-btn cmd-hint" id="cmdBtn" aria-label="Open command palette"><span class="lbl">Jump to</span><kbd>&#8984;K</kbd></button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <canvas id="bg" aria-hidden="true"></canvas>
+      <div class="spotlight" aria-hidden="true"></div>
+      <div class="wrap">
+        <span class="eyebrow">Sales Enablement &middot; Capgemini India</span>
+        <h1>Srihari Thota</h1>
+        <p class="lede">I turn account intelligence into <strong>won deals</strong> &mdash; building the sales content, CRM dashboards, playbooks and AI workflows that help global teams pitch sharper and close faster.</p>
+        <div class="actions">
+          <a class="btn primary" href="#contact">Get in touch</a>
+          <a class="btn ghost" href="#journey">See my journey</a>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="num" data-target="100" data-prefix="&euro;" data-suffix="M">&euro;100M</div><div class="lbl">Annual revenue of each account supported</div></div>
+          <div class="stat"><div class="num" data-target="140" data-prefix="$" data-suffix="M">$140M</div><div class="lbl">Flagship deal won</div></div>
+          <div class="stat"><div class="num" data-target="200" data-suffix="+">200+</div><div class="lbl">Sellers enabled with sales content</div></div>
+          <div class="stat"><div class="num" data-target="20" data-prefix="+" data-suffix="%">+20%</div><div class="lbl">Productivity lift from AI automation</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <section class="about spot" id="about">
+        <div class="spotlight" aria-hidden="true"></div>
+        <div class="sec-head reveal"><span class="idx">01</span><h2>About</h2></div>
+        <p class="reveal">I&rsquo;m a sales enablement consultant on Capgemini&rsquo;s key-accounts team, where I sit between account strategy and the sellers who carry it to clients across Sweden, North America and Europe.</p>
+        <p class="reveal d1">My work spans competitive intelligence, CRM analytics, solution frameworks and executive storytelling &mdash; increasingly powered by AI agents. Before consulting I ran enterprise data-centre operations at Vodafone, so I pair commercial instinct with a grounding in how systems actually run.</p>
+      </section>
+
+      <section id="journey">
+        <div class="sec-head reveal"><span class="idx">02</span><h2>Journey</h2><span class="sec-hint">Tap a point for details</span></div>
+        <div class="chart-legend reveal">
+          <span><i class="lg lg-life"></i> Life</span>
+          <span><i class="lg lg-edu"></i> Education</span>
+          <span><i class="lg lg-work"></i> Work</span>
+        </div>
+        <div class="chart-wrap reveal">
+          <div class="chart-tip" id="chartTip" hidden></div>
+          <svg class="chart" viewBox="0 0 760 400" role="img" aria-label="Life, education and career timeline from 1997 to 2024">
+            <!-- grid -->
+            <line class="grid" x1="90" y1="250" x2="712" y2="250" />
+            <line class="grid" x1="90" y1="180" x2="712" y2="180" />
+            <line class="grid" x1="90" y1="110" x2="712" y2="110" />
+            <line class="grid" x1="100" y1="320" x2="100" y2="48" />
+            <line class="grid" x1="200" y1="320" x2="200" y2="48" />
+            <line class="grid" x1="300" y1="320" x2="300" y2="48" />
+            <line class="grid" x1="400" y1="320" x2="400" y2="48" />
+            <line class="grid" x1="500" y1="320" x2="500" y2="48" />
+            <line class="grid" x1="600" y1="320" x2="600" y2="48" />
+            <line class="grid" x1="700" y1="320" x2="700" y2="48" />
+
+            <!-- area + line -->
+            <path class="area" d="M100 287 L200 250 L300 212 L400 170 L500 132 L600 100 L700 62 L700 320 L100 320 Z" />
+            <path class="spark" id="sparkline" d="M100 287 L200 250 L300 212 L400 170 L500 132 L600 100 L700 62" />
+
+            <!-- points -->
+            <g class="pt pt-life" data-modal="m-born" data-title="Born" data-org="The journey begins" data-year="1997" tabindex="0" role="button" aria-label="1997, born. Activate for details.">
+              <circle class="halo" cx="100" cy="287" r="15" />
+              <circle class="dot" cx="100" cy="287" r="7" />
+              <text class="xlabel" x="100" y="342" text-anchor="end" transform="rotate(-45 100 342)">1997</text>
+            </g>
+            <g class="pt pt-edu" data-modal="m-tenth" data-title="10th completed" data-org="Secondary school" data-year="2013" tabindex="0" role="button" aria-label="2013, 10th completed. Activate for details.">
+              <circle class="halo" cx="200" cy="250" r="15" />
+              <rect class="dot" x="192" y="242" width="16" height="16" rx="2" transform="rotate(45 200 250)" />
+              <text class="xlabel" x="200" y="342" text-anchor="end" transform="rotate(-45 200 342)">2013</text>
+            </g>
+            <g class="pt pt-edu" data-modal="m-inter" data-title="Intermediate done" data-org="Class 12 / Pre-university" data-year="2015" tabindex="0" role="button" aria-label="2015, intermediate completed. Activate for details.">
+              <circle class="halo" cx="300" cy="212" r="15" />
+              <rect class="dot" x="292" y="204" width="16" height="16" rx="2" transform="rotate(45 300 212)" />
+              <text class="xlabel" x="300" y="342" text-anchor="end" transform="rotate(-45 300 342)">2015</text>
+            </g>
+            <g class="pt pt-edu" data-modal="m-btech" data-title="B.Tech completed" data-org="VIT Vellore &middot; 7.55 CGPA &middot; started as Windows &amp; VMware admin" data-year="2019" tabindex="0" role="button" aria-label="2019, completed B.Tech with 7.55 CGPA. Activate for details.">
+              <circle class="halo" cx="400" cy="170" r="15" />
+              <rect class="dot" x="392" y="162" width="16" height="16" rx="2" transform="rotate(45 400 170)" />
+              <text class="xlabel" x="400" y="342" text-anchor="end" transform="rotate(-45 400 342)">2019</text>
+            </g>
+            <g class="pt pt-edu" data-modal="m-pgdm" data-title="Started PGDM" data-org="MDI Gurgaon" data-year="2022" tabindex="0" role="button" aria-label="2022, started PGDM at MDI Gurgaon. Activate for details.">
+              <circle class="halo" cx="500" cy="132" r="15" />
+              <rect class="dot" x="492" y="124" width="16" height="16" rx="2" transform="rotate(45 500 132)" />
+              <text class="xlabel" x="500" y="342" text-anchor="end" transform="rotate(-45 500 342)">2022</text>
+            </g>
+            <g class="pt pt-work" data-modal="m-skf" data-title="SKF Internship" data-org="SKF India" data-year="2023" tabindex="0" role="button" aria-label="2023, SKF internship. Activate for details.">
+              <circle class="halo" cx="600" cy="100" r="15" />
+              <circle class="dot" cx="600" cy="100" r="7" />
+              <text class="xlabel" x="600" y="342" text-anchor="end" transform="rotate(-45 600 342)">2023</text>
+            </g>
+            <g class="pt pt-work" data-modal="m-capgemini" data-title="Joined Capgemini" data-org="Sales Enablement &middot; Present" data-year="2024" tabindex="0" role="button" aria-label="2024, joined Capgemini. Activate for details.">
+              <circle class="halo" cx="700" cy="62" r="15" />
+              <circle class="dot" cx="700" cy="62" r="7" />
+              <text class="xlabel" x="700" y="342" text-anchor="end" transform="rotate(-45 700 342)">2024</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <section id="experience">
+        <div class="sec-head reveal"><span class="idx">03</span><h2>Experience</h2></div>
+
+        <div class="xp-role reveal">
+          <button class="xp-head" aria-expanded="false">
+            <span class="xp-head-text"><span class="xp-role-h">Senior Consultant, Sales Enablement</span><span class="xp-role-meta2">Capgemini India &middot; Bangalore &middot; Aug 2024 &ndash; Present</span></span>
+            <svg class="xp-chev" width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="xp-body"><div class="xp-body-inner">
+          <ul>
+            <li><b>Working closely with India Client Leaders</b> &mdash; partnering on account strategy and regional priorities.</li>
+            <li>Consolidated sales and solution content for <b>200+ sellers</b> across 4 FMCG &amp; Automotive accounts (<b>&euro;100M+</b> annual revenue), cutting the time to prepare client pitches.</li>
+            <li>Shaped the win strategy and led <b>RFP / RFQ</b> preparation and research for a <b>$140M R&amp;D-centre deal</b> with a luxury German automotive brand &mdash; intelligence on 8 global competitors doubled the account&rsquo;s win rate.</li>
+            <li>Drove <b>account-farming</b> across existing portfolios, surfacing new business avenues for 4 clients and winning <b>&euro;15M</b> of new business in the India market.</li>
+            <li>Monitored CXO activity and industry movements via LinkedIn, social analytics and research houses (<b>Global Data, IDC, ISG</b>) to anticipate strategic shifts and sharpen penetration strategies.</li>
+            <li>Managed and optimized <b>Salesforce CRM</b> to track engagement, churn and expansion for a top <b>Swedish truck manufacturer</b>, building <b>4 performance dashboards</b> that lifted quota attainment and powered upsell / cross-sell.</li>
+            <li>Coordinated supporting material for <b>biannual Account Kick-Off meetings</b> across 4 accounts, keeping execution and strategy aligned.</li>
+            <li>Spearheaded <b>Gen AI adoption</b> on the sales team &mdash; ran training sessions and deployed AI agents that lifted the productivity of <b>18 people by ~10%</b>, automated customer-journey mapping and helped win a &euro;5M deal.</li>
+            <li>Built sales playbooks, solution frameworks and executive decks to onboard client leaders across Sweden, North America and Europe.</li>
+            <li>Authored strategic insight reports (China&rsquo;s manufacturing landscape, AI in IT operations, AI outlook) for the global client leader.</li>
+          </ul>
+          </div></div>
+        </div>
+
+        <div class="xp-role reveal">
+          <button class="xp-head" aria-expanded="false">
+            <span class="xp-head-text"><span class="xp-role-h">Summer Intern, Market &amp; Distribution Sales</span><span class="xp-role-meta2">SKF India Limited &middot; Apr 2023 &ndash; Jun 2023</span></span>
+            <svg class="xp-chev" width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="xp-body"><div class="xp-body-inner">
+          <ul>
+            <li>Built a go-to-market framework to help distributors grow domestic reach, targeting <b>C&amp;D-class customers</b>.</li>
+            <li>Analysed a <b>&#8377;300 Cr+</b> business across 84 distributors and 200+ field reps, diagnosing the gaps behind <b>7,636 lost customers</b> and delivering an 8-step growth plan.</li>
+            <li>Designed retention strategies with the <b>RICE framework</b> &mdash; 30% churn-reduction potential and &#8377;10L+ in incremental sales.</li>
+            <li>Ran root-cause analysis from stakeholder feedback and recommended an anti-counterfeit drive promoting the SKF Authenticate app to steer price-driven buyers back to authorized channels.</li>
+          </ul>
+          </div></div>
+        </div>
+
+        <div class="xp-role reveal">
+          <button class="xp-head" aria-expanded="false">
+            <span class="xp-head-text"><span class="xp-role-h">Senior Executive, Data Centre Operations</span><span class="xp-role-meta2">Vodafone India Services &middot; Pune &middot; Jul 2019 &ndash; Jul 2022 &middot; 36 months</span></span>
+            <svg class="xp-chev" width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="xp-body"><div class="xp-body-inner">
+          <ul>
+            <li>Safeguarded enterprise SLAs during the Qatar FIFA WC 2021&ndash;22 by reclaiming <b>50 servers</b>, saving QR 68K+.</li>
+            <li>Remediated <b>200K+ vulnerabilities</b> across 190+ servers, improving uptime and client trust.</li>
+            <li>Cut Mean Time to Resolution by <b>50%</b>, resolving 100+ critical infrastructure issues and saving over a month of annual man-hours.</li>
+            <li>Ran monthly <b>security patching on 180+ servers</b> and deployed patches to <b>250 servers</b> via BladeLogic automation, installing Trend Micro Deep Security and HPOMi agents on 100+ Windows servers.</li>
+            <li>Maintained <b>HP &amp; Dell ESXi hosts</b> across 100+ devices and managed 8+ enclosures, virtual connects and <b>25+ Synergy frames</b> through HPE OneView.</li>
+            <li>Automated operations with <b>PowerShell and reboot scripts</b> for user provisioning and scheduled patching, and ran knowledge-sharing sessions to onboard new engineers.</li>
+          </ul>
+          </div></div>
+        </div>
+      </section>
+
+      <section id="projects">
+        <div class="sec-head reveal"><span class="idx">04</span><h2>Projects</h2></div>
+        <div class="plist reveal">
+          <div class="prow">
+            <div class="prow-when">2023 &middot; 8 weeks</div>
+            <div class="prow-main">
+              <div class="prow-title">Non-fare Revenue &mdash; Indian Railways</div>
+              <div class="prow-desc">Examined Indian Railways&rsquo; revenue streams and recommended technology-enabled strategies to grow non-fare revenue.</div>
+            </div>
+            <div class="prow-arrow" aria-hidden="true">&rarr;</div>
+          </div>
+          <div class="prow">
+            <div class="prow-when">2023 &middot; 5 weeks</div>
+            <div class="prow-main">
+              <div class="prow-title">Fraud Detection &mdash; JK Tyres</div>
+              <div class="prow-desc">Reworked the digital insurance-claim workflow, built Tableau visualisations on customer &amp; vendor data, and shipped a dashboard with a custom risk score to flag potentially fraudulent tyre-insurance claims.</div>
+            </div>
+            <div class="prow-arrow" aria-hidden="true">&rarr;</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="leadership">
+        <div class="sec-head reveal"><span class="idx">05</span><h2>Leadership &amp; Activities</h2><span class="sec-hint">Tap a role for details</span></div>
+        <div class="timeline">
+          <button class="tl-item reveal" data-modal="m-imperium">
+            <span class="tl-when">2022 &ndash; Present</span>
+            <span class="tl-title">Core Senior Team, Imperium</span>
+            <span class="tl-org">MDI Gurgaon</span>
+            <span class="tl-teaser">Flagship fest with ~96K impressions and 11K+ footfall.</span>
+            <span class="tl-more">View details <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <button class="tl-item reveal" data-modal="m-nestle">
+            <span class="tl-when">2022</span>
+            <span class="tl-title">Nestl&eacute; Kiosk Lead</span>
+            <span class="tl-org">MDI Gurgaon</span>
+            <span class="tl-teaser">Set up and ran the Nestl&eacute; campus kiosk end-to-end.</span>
+            <span class="tl-more">View details <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <button class="tl-item reveal" data-modal="m-riviera">
+            <span class="tl-when">2019</span>
+            <span class="tl-title">Manager, Publicity &amp; Marketing</span>
+            <span class="tl-org">VIT Vellore &middot; Riviera</span>
+            <span class="tl-teaser">All-India publicity for VIT&rsquo;s Riviera fest with a 250-member team.</span>
+            <span class="tl-more">View details <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+        </div>
+      </section>
+
+      <section id="skills">
+        <div class="sec-head reveal"><span class="idx">06</span><h2>What I do</h2></div>
+        <div class="chips reveal">
+          <span class="chip">Sales Enablement</span>
+          <span class="chip">Competitive &amp; Market Intelligence</span>
+          <span class="chip">CRM Analytics &amp; Dashboards</span>
+          <span class="chip">Sales Playbooks</span>
+          <span class="chip">Solution Frameworks</span>
+          <span class="chip">Executive Decks &amp; Storytelling</span>
+          <span class="chip">AI Agents &amp; Automation</span>
+          <span class="chip">Account Strategy</span>
+          <span class="chip">Salesforce CRM</span>
+          <span class="chip">Stakeholder Management</span>
+          <span class="chip">Performance Reporting &amp; Analytics</span>
+          <span class="chip">Go-to-Market</span>
+        </div>
+      </section>
+
+      <section class="spot" id="interests">
+        <div class="spotlight" aria-hidden="true"></div>
+        <div class="sec-head reveal"><span class="idx">07</span><h2>Beyond work</h2></div>
+        <p class="reveal" style="color: var(--muted);">Offstage I&rsquo;m a dancer &mdash; I&rsquo;ve choreographed and staged performances for college events, fests and social occasions.</p>
+        <p class="reveal d1" style="color: var(--muted); margin-top: 14px;">Badminton is my favourite pass time &mdash; any time and any day.</p>
+      </section>
+
+      <section id="contact">
+        <div class="contact-card reveal">
+          <h2>Let&rsquo;s talk</h2>
+          <p>Open to conversations about sales enablement, GTM strategy and account growth.</p>
+          <div class="contact-links">
+            <button class="btn primary copy" data-copy="sriharit.work@gmail.com">sriharit.work@gmail.com</button>
+            <button class="btn ghost copy" data-copy="+91 97008 91929">+91 97008 91929</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer><div class="wrap">&copy; <span id="yr"></span> Srihari Thota &middot; <span style="color:var(--muted)">Press <kbd>&#8984;K</kbd> to jump around</span></div></footer>
+
+  <!-- Details modal -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Details">
+    <div class="modal-scrim" data-close></div>
+    <div class="modal-box">
+      <button class="modal-close" data-close aria-label="Close details">&times;</button>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Command palette -->
+  <div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="palette-scrim" data-close></div>
+    <div class="palette-box">
+      <input id="palInput" type="text" placeholder="Jump to a section or action&hellip;" autocomplete="off" />
+      <div class="palette-list" id="palList"></div>
+    </div>
+  </div>
+
+  <!-- Modal source content (hidden) -->
+  <div hidden>
+    <div class="modal-src" id="m-experience">
+      <span class="modal-eyebrow">Work Experience</span>
+      <h3>Complete Work Experience</h3>
+      <div class="modal-when">2019 &ndash; Present &middot; 5+ years across consulting, sales &amp; operations</div>
+
+      <div class="exp-role first">
+        <div class="exp-role-h">Senior Consultant, Sales Enablement</div>
+        <div class="exp-role-meta">Capgemini India &middot; Bangalore &middot; Aug 2024 &ndash; Present</div>
+        <ul>
+          <li>Consolidated sales and solution content for <b>200+ sellers</b> across 4 FMCG &amp; Automotive accounts (<b>&euro;100M+</b> annual revenue), cutting the time to prepare client pitches.</li>
+          <li>Shaped the win strategy and led <b>RFP / RFQ</b> preparation and research for a <b>$140M R&amp;D-centre deal</b> with a luxury German automotive brand &mdash; intelligence on 8 global competitors doubled the account&rsquo;s win rate.</li>
+          <li>Drove <b>account-farming</b> across existing portfolios, surfacing new business avenues for 4 clients and winning <b>&euro;15M</b> of new business in the India market.</li>
+          <li>Monitored CXO activity and industry movements via LinkedIn, social analytics and research houses (<b>Global Data, IDC, ISG</b>) to anticipate strategic shifts and sharpen penetration strategies.</li>
+          <li>Managed and optimized <b>Salesforce CRM</b> to track engagement, churn and expansion for a top <b>Swedish truck manufacturer</b>, building <b>4 performance dashboards</b> that lifted quota attainment and powered upsell / cross-sell.</li>
+          <li>Coordinated supporting material for <b>biannual Account Kick-Off meetings</b> across 4 accounts, keeping execution and strategy aligned.</li>
+          <li>Spearheaded <b>Gen AI adoption</b> on the sales team &mdash; ran training sessions and deployed AI agents that lifted the productivity of <b>18 people by ~10%</b>, automated customer-journey mapping and helped win a &euro;5M deal.</li>
+          <li>Built sales playbooks, solution frameworks and executive decks to onboard client leaders across Sweden, North America and Europe.</li>
+          <li>Authored strategic insight reports (China&rsquo;s manufacturing landscape, AI in IT operations, AI outlook) for the global client leader.</li>
+        </ul>
+      </div>
+
+      <div class="exp-role">
+        <div class="exp-role-h">Summer Intern, Market &amp; Distribution Sales</div>
+        <div class="exp-role-meta">SKF India Limited &middot; Apr 2023 &ndash; Jun 2023</div>
+        <ul>
+          <li>Built a go-to-market framework to help distributors grow domestic reach, targeting <b>C&amp;D-class customers</b>.</li>
+          <li>Analysed a <b>&#8377;300 Cr+</b> business across 84 distributors and 200+ field reps, diagnosing the gaps behind <b>7,636 lost customers</b> and delivering an 8-step growth plan.</li>
+          <li>Designed retention strategies with the <b>RICE framework</b> &mdash; 30% churn-reduction potential and &#8377;10L+ in incremental sales.</li>
+          <li>Ran root-cause analysis from stakeholder feedback and recommended an anti-counterfeit drive promoting the SKF Authenticate app to steer price-driven buyers back to authorized channels.</li>
+        </ul>
+      </div>
+
+      <div class="exp-role">
+        <div class="exp-role-h">Senior Executive, Data Centre Operations</div>
+        <div class="exp-role-meta">Vodafone India Services &middot; Pune &middot; Jul 2019 &ndash; Jul 2022 &middot; 36 months</div>
+        <ul>
+          <li>Safeguarded enterprise SLAs during the Qatar FIFA WC 2021&ndash;22 by reclaiming <b>50 servers</b>, saving QR 68K+.</li>
+          <li>Remediated <b>200K+ vulnerabilities</b> across 190+ servers, improving uptime and client trust.</li>
+          <li>Cut Mean Time to Resolution by <b>50%</b>, resolving 100+ critical infrastructure issues and saving over a month of annual man-hours.</li>
+          <li>Ran monthly <b>security patching on 180+ servers</b> and deployed patches to <b>250 servers</b> via BladeLogic automation, installing Trend Micro Deep Security and HPOMi agents on 100+ Windows servers.</li>
+          <li>Maintained <b>HP &amp; Dell ESXi hosts</b> across 100+ devices and managed 8+ enclosures, virtual connects and <b>25+ Synergy frames</b> through HPE OneView.</li>
+          <li>Automated operations with <b>PowerShell and reboot scripts</b> for user provisioning and scheduled patching, and ran knowledge-sharing sessions to onboard new engineers.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="modal-src" id="m-capgemini">
+      <span class="modal-eyebrow">Work Experience</span>
+      <h3>Senior Consultant, Sales Enablement</h3>
+      <div class="modal-org">Capgemini India &middot; Bangalore</div>
+      <div class="modal-when">Aug 2024 &ndash; Present</div>
+      <ul>
+        <li><b>Working closely with India Client Leaders</b> &mdash; partnering on account strategy and regional priorities.</li>
+        <li>Consolidated sales and solution content for <b>200+ sellers</b> across 4 FMCG &amp; Automotive accounts (<b>&euro;100M+</b> annual revenue), cutting the time to prepare client pitches.</li>
+        <li>Shaped the win strategy and led <b>RFP / RFQ</b> preparation and research for a <b>$140M R&amp;D-centre deal</b> with a luxury German automotive brand &mdash; intelligence on 8 global competitors doubled the account&rsquo;s win rate.</li>
+        <li>Drove <b>account-farming</b> across existing portfolios, surfacing new business avenues for 4 clients and winning <b>&euro;15M</b> of new business in the India market.</li>
+        <li>Monitored CXO activity and industry movements via LinkedIn, social analytics and research houses (<b>Global Data, IDC, ISG</b>) to anticipate strategic shifts and sharpen penetration strategies.</li>
+        <li>Managed and optimized <b>Salesforce CRM</b> to track engagement, churn and expansion for a top <b>Swedish truck manufacturer</b>, building <b>4 performance dashboards</b> that lifted quota attainment and powered upsell / cross-sell.</li>
+        <li>Coordinated supporting material for <b>biannual Account Kick-Off meetings</b> across 4 accounts, keeping execution and strategy aligned.</li>
+        <li>Spearheaded <b>Gen AI adoption</b> on the sales team &mdash; ran training sessions and deployed AI agents that lifted the productivity of <b>18 people by ~10%</b>, automated customer-journey mapping and helped win a &euro;5M deal.</li>
+        <li>Built sales playbooks, solution frameworks and executive decks to onboard client leaders across Sweden, North America and Europe.</li>
+        <li>Authored strategic insight reports (China&rsquo;s manufacturing landscape, AI in IT operations, AI outlook) for the global client leader.</li>
+      </ul>
+    </div>
+
+    <div class="modal-src" id="m-skf">
+      <span class="modal-eyebrow">Work Experience</span>
+      <h3>Summer Intern, Market &amp; Distribution Sales</h3>
+      <div class="modal-org">SKF India Limited</div>
+      <div class="modal-when">Apr 2023 &ndash; Jun 2023</div>
+      <ul>
+        <li>Built a go-to-market framework to help distributors grow domestic reach, targeting <b>C&amp;D-class customers</b>.</li>
+        <li>Analysed a <b>&#8377;300 Cr+</b> business across 84 distributors and 200+ field reps, diagnosing the gaps behind <b>7,636 lost customers</b> and delivering an 8-step growth plan.</li>
+        <li>Designed retention strategies with the <b>RICE framework</b> &mdash; 30% churn-reduction potential and &#8377;10L+ in incremental sales.</li>
+        <li>Ran root-cause analysis from stakeholder feedback and recommended an anti-counterfeit drive promoting the SKF Authenticate app to steer price-driven buyers back to authorized channels.</li>
+      </ul>
+    </div>
+
+    <div class="modal-src" id="m-vodafone">
+      <span class="modal-eyebrow">Work Experience</span>
+      <h3>Senior Executive, Data Centre Operations</h3>
+      <div class="modal-org">Vodafone India Services &middot; Pune</div>
+      <div class="modal-when">Jul 2019 &ndash; Jul 2022 &middot; 36 months</div>
+      <ul>
+        <li>Safeguarded enterprise SLAs during the Qatar FIFA WC 2021&ndash;22 by reclaiming <b>50 servers</b>, saving QR 68K+.</li>
+        <li>Remediated <b>200K+ vulnerabilities</b> across 190+ servers, improving uptime and client trust.</li>
+        <li>Cut Mean Time to Resolution by <b>50%</b>, resolving 100+ critical infrastructure issues and saving over a month of annual man-hours.</li>
+        <li>Ran monthly <b>security patching on 180+ servers</b> and deployed patches to <b>250 servers</b> via BladeLogic automation, installing Trend Micro Deep Security and HPOMi agents on 100+ Windows servers.</li>
+        <li>Maintained <b>HP &amp; Dell ESXi hosts</b> across 100+ devices and managed 8+ enclosures, virtual connects and <b>25+ Synergy frames</b> through HPE OneView.</li>
+        <li>Automated operations with <b>PowerShell and reboot scripts</b> for user provisioning and scheduled patching, and ran knowledge-sharing sessions to onboard new engineers.</li>
+      </ul>
+    </div>
+
+    <div class="modal-src" id="m-imperium">
+      <span class="modal-eyebrow">Leadership</span>
+      <h3>Core Senior Team, Imperium</h3>
+      <div class="modal-org">MDI Gurgaon</div>
+      <div class="modal-when">2022 &ndash; Present</div>
+      <ul>
+        <li>Ideated the flagship event, driving <b>~96K impressions</b>, <b>11K+ footfall</b> and ~9K new followers.</li>
+        <li>Ran <b>52 events</b> across the first-ever hybrid Imperium in partnership with committees &amp; special-interest groups.</li>
+        <li>Collaborated with <b>19 clubs &amp; SIGs</b> to organise 50+ events with a combined footfall of 11,000+.</li>
+      </ul>
+    </div>
+
+    <div class="modal-src" id="m-nestle">
+      <span class="modal-eyebrow">Leadership</span>
+      <h3>Nestl&eacute; Kiosk Lead</h3>
+      <div class="modal-org">MDI Gurgaon</div>
+      <div class="modal-when">2022</div>
+      <ul>
+        <li>Led the end-to-end setup of the Nestl&eacute; campus kiosk, coordinating 3 student reps, 10 management personnel and 5 key stakeholders.</li>
+        <li>Negotiated pricing with the Nestl&eacute; franchise owner &mdash; <b>200% higher conversions</b> and lower churn across <b>700+ students</b>.</li>
+        <li>Worked across <b>5+ administrative departments</b> for approvals and ran a stakeholder-management approach that lifted acquisition &amp; retention.</li>
+      </ul>
+    </div>
+
+    <div class="modal-src" id="m-riviera">
+      <span class="modal-eyebrow">Leadership</span>
+      <h3>Manager, Publicity &amp; Marketing</h3>
+      <div class="modal-org">Vellore Institute of Technology &middot; Riviera</div>
+      <div class="modal-when">2019</div>
+      <ul>
+        <li>Led all-India publicity for the cultural fest <b>Riviera</b> with a team of <b>250 members</b>.</li>
+        <li>Spearheaded the recruitment drive, screening and shortlisting <b>250 students from 500 applicants</b>.</li>
+      </ul>
+    </div>
+
+    <div class="modal-src" id="m-born">
+      <span class="modal-eyebrow">Life</span>
+      <h3>Born</h3>
+      <div class="modal-when">1997</div>
+      <ul>
+        <li>Born in 1997 &mdash; where the journey begins.</li>
+      </ul>
+    </div>
+
+    <div class="modal-src" id="m-tenth">
+      <span class="modal-eyebrow">Education</span>
+      <h3>10th Standard Completed</h3>
+      <div class="modal-when">2013</div>
+      <ul>
+        <li>Completed secondary school (10th standard) in 2013.</li>
+      </ul>
+    </div>
+
+    <div class="modal-src" id="m-inter">
+      <span class="modal-eyebrow">Education</span>
+      <h3>Intermediate Completed</h3>
+      <div class="modal-when">2015</div>
+      <ul>
+        <li>Completed intermediate / pre-university education (Class 12) in 2015.</li>
+      </ul>
+    </div>
+
+    <div class="modal-src" id="m-pgdm">
+      <span class="modal-eyebrow">Education</span>
+      <h3>PGDM, Marketing Management</h3>
+      <div class="modal-org">Management Development Institute (MDI), Gurgaon</div>
+      <div class="modal-when">2022 &ndash; 2024</div>
+      <ul>
+        <li>Postgraduate diploma specialising in marketing, sales strategy, competitive intelligence and data analytics.</li>
+        <li>Led campus initiatives alongside coursework &mdash; the Imperium flagship fest and the Nestl&eacute; campus kiosk.</li>
+        <li>Live projects with Indian Railways (non-fare revenue) and JK Tyres (fraud-detection analytics).</li>
+        <li>Completed a <b>Digital Marketing certification</b> (2023) covering SEO, paid search, email, brand and social marketing.</li>
+      </ul>
+    </div>
+
+    <div class="modal-src" id="m-btech">
+      <span class="modal-eyebrow">Education</span>
+      <h3>B.Tech, Electronics &amp; Communication</h3>
+      <div class="modal-org">Vellore Institute of Technology (VIT), Vellore</div>
+      <div class="modal-when">2015 &ndash; 2019</div>
+      <ul>
+        <li>Completed a B.Tech in Electronics &amp; Communication with a <b>7.55 CGPA</b>.</li>
+        <li>Managed all-India publicity for the Riviera cultural fest with a team of 250 members.</li>
+        <li>Began my career the same year as Senior Executive, Data Centre Operations at Vodafone India Services (Pune).</li>
+        <li>Started working as a <b>Windows &amp; VMware administrator</b>, managing Windows servers and VMware / ESXi virtualization.</li>
+      </ul>
+    </div>
+
+    <div class="modal-src" id="m-ventures">
+      <span class="modal-eyebrow">Ventures</span>
+      <h3>Entrepreneurial Ventures</h3>
+      <div class="modal-when">Ongoing</div>
+
+      <div class="exp-role first">
+        <div class="exp-role-h">Super Stockist Business</div>
+        <div class="exp-role-meta">Home town &middot; Present</div>
+        <ul>
+          <li>Founded and run a super-stockist distribution business in my home town.</li>
+          <li>Currently distributing three brands across the region: <b>Econama</b>, <b>Brobond</b> and <b>Mil8 Foods</b>.</li>
+        </ul>
+      </div>
+
+      <div class="exp-role">
+        <div class="exp-role-h">Family Business Website</div>
+        <div class="exp-role-meta">Tobacco sector</div>
+        <ul>
+          <li>Designed and built the website for our family business in the tobacco sector.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var root = document.documentElement;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ---- Dark mode only ---- */
+    root.setAttribute('data-theme', 'dark');
+    document.getElementById('yr').textContent = new Date().getFullYear();
+
+    /* ---- Scroll reveal ---- */
+    var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+    if ('IntersectionObserver' in window && !reduce) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+      }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+      reveals.forEach(function (el) { io.observe(el); });
+    } else {
+      reveals.forEach(function (el) { el.classList.add('in'); });
+    }
+
+    /* ---- Count-up stats ---- */
+    var nums = Array.prototype.slice.call(document.querySelectorAll('.num[data-target]'));
+    function renderNum(el, v) {
+      var p = el.getAttribute('data-prefix') || '', sfx = el.getAttribute('data-suffix') || '';
+      el.textContent = p + Math.round(v) + sfx;
+    }
+    function animateNum(el) {
+      var target = parseFloat(el.getAttribute('data-target'));
+      if (reduce) { renderNum(el, target); return; }
+      var start = null, dur = 900;
+      function step(ts) {
+        if (start === null) start = ts;
+        var t = Math.min(1, (ts - start) / dur);
+        var eased = 1 - Math.pow(1 - t, 3);
+        renderNum(el, target * eased);
+        if (t < 1) requestAnimationFrame(step); else renderNum(el, target);
+      }
+      requestAnimationFrame(step);
+    }
+    if ('IntersectionObserver' in window && !reduce) {
+      var io2 = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) { animateNum(en.target); io2.unobserve(en.target); } });
+      }, { threshold: 0.5 });
+      nums.forEach(function (el) { io2.observe(el); });
+    }
+
+    /* ---- Details modal ---- */
+    var modal = document.getElementById('modal');
+    var modalBody = document.getElementById('modalBody');
+    var lastFocus = null;
+    function openModal(id) {
+      var src = document.getElementById(id);
+      if (!src) return;
+      modalBody.innerHTML = src.innerHTML;
+      var h = modalBody.querySelector('h3');
+      modal.setAttribute('aria-label', h ? h.textContent : 'Details');
+      lastFocus = document.activeElement;
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      var closeBtn = modal.querySelector('.modal-close');
+      if (closeBtn) closeBtn.focus();
+    }
+    function closeModal() {
+      if (!modal.classList.contains('open')) return;
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    modal.addEventListener('click', function (e) { if (e.target.hasAttribute('data-close')) closeModal(); });
+    modal.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      var f = modal.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])');
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+
+    /* ---- Vertical timeline items (leadership) ---- */
+    Array.prototype.forEach.call(document.querySelectorAll('.tl-item'), function (b) {
+      b.addEventListener('click', function () { openModal(b.getAttribute('data-modal')); });
+    });
+
+    /* ---- Experience accordion (collapsed by default) ---- */
+    Array.prototype.forEach.call(document.querySelectorAll('.xp-role'), function (role) {
+      var head = role.querySelector('.xp-head');
+      var body = role.querySelector('.xp-body');
+      var inner = role.querySelector('.xp-body-inner');
+      if (!head || !body || !inner) return;
+      body.style.height = '0px';
+      head.addEventListener('click', function () {
+        var open = role.classList.toggle('open');
+        head.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+          body.style.height = inner.offsetHeight + 'px';
+          body.addEventListener('transitionend', function te() { if (role.classList.contains('open')) body.style.height = 'auto'; body.removeEventListener('transitionend', te); });
+        } else {
+          body.style.height = inner.offsetHeight + 'px';
+          void body.offsetHeight;
+          body.style.height = '0px';
+        }
+      });
+    });
+    window.addEventListener('resize', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.xp-role.open'), function (role) {
+        var body = role.querySelector('.xp-body'); if (body) body.style.height = 'auto';
+      });
+    });
+
+    /* ---- Header "Ventures" link opens the ventures modal ---- */
+    var navVentures = document.getElementById('navVentures');
+    if (navVentures) navVentures.addEventListener('click', function (e) { e.preventDefault(); openModal('m-ventures'); });
+
+    /* ---- Journey line graph: tooltip + open modal ---- */
+    var chartWrap = document.querySelector('.chart-wrap');
+    var tip = document.getElementById('chartTip');
+    function showTip(g) {
+      tip.innerHTML = '<b>' + g.getAttribute('data-title') + '</b>' + g.getAttribute('data-year') + ' &middot; ' + g.getAttribute('data-org');
+      tip.hidden = false;
+      var dot = g.querySelector('.dot');
+      var wr = chartWrap.getBoundingClientRect();
+      var r = dot.getBoundingClientRect();
+      tip.style.left = (r.left - wr.left + r.width / 2) + 'px';
+      tip.style.top = (r.top - wr.top) + 'px';
+    }
+    function hideTip() { tip.hidden = true; }
+    Array.prototype.forEach.call(document.querySelectorAll('.pt'), function (g) {
+      g.addEventListener('mouseenter', function () { showTip(g); });
+      g.addEventListener('mouseleave', hideTip);
+      g.addEventListener('focus', function () { showTip(g); });
+      g.addEventListener('blur', hideTip);
+      g.addEventListener('click', function () { openModal(g.getAttribute('data-modal')); });
+      g.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(g.getAttribute('data-modal')); }
+      });
+    });
+
+    /* ---- Journey line: draw-in animation ---- */
+    var path = document.getElementById('sparkline');
+    if (path && path.getTotalLength) {
+      if (reduce || !('IntersectionObserver' in window)) {
+        path.style.strokeDashoffset = '0';
+      } else {
+        var L = path.getTotalLength();
+        path.style.strokeDasharray = L;
+        path.style.strokeDashoffset = L;
+        var io3 = new IntersectionObserver(function (es) {
+          es.forEach(function (en) {
+            if (en.isIntersecting) {
+              path.style.transition = 'stroke-dashoffset 1.3s ease';
+              path.style.strokeDashoffset = '0';
+              io3.unobserve(path);
+            }
+          });
+        }, { threshold: 0.3 });
+        io3.observe(path);
+      }
+    }
+
+    /* ---- Copy to clipboard ---- */
+    document.querySelectorAll('.copy').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var txt = b.getAttribute('data-copy');
+        function done() { b.classList.add('copied'); setTimeout(function () { b.classList.remove('copied'); }, 1400); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(done).catch(done);
+        } else { done(); }
+      });
+    });
+
+    /* ---- Cursor spotlight (hero + marked sections) ---- */
+    var hero = document.querySelector('.hero');
+    if (!reduce) {
+      var spotZones = [];
+      if (hero) spotZones.push(hero);
+      Array.prototype.push.apply(spotZones, Array.prototype.slice.call(document.querySelectorAll('.spot')));
+      spotZones.forEach(function (zone) {
+        var sp = zone.querySelector('.spotlight');
+        if (!sp) return;
+        zone.addEventListener('pointermove', function (e) {
+          var r = zone.getBoundingClientRect();
+          sp.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+          sp.style.setProperty('--my', (e.clientY - r.top) + 'px');
+        });
+      });
+    }
+
+    /* ---- Scroll progress bar ---- */
+    var prog = document.getElementById('progress');
+    function onScroll() {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      prog.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
+    }
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+    /* ---- Animated canvas network ---- */
+    (function () {
+      if (reduce) return;
+      var canvas = document.getElementById('bg');
+      var ctx = canvas.getContext('2d');
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var pts = [], W = 0, H = 0, raf;
+      function accent() {
+        return getComputedStyle(root).getPropertyValue('--accent').trim() || '#0e7c74';
+      }
+      var color = accent();
+      function size() {
+        var r = hero.getBoundingClientRect();
+        W = r.width; H = r.height;
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var count = Math.max(22, Math.min(46, Math.round(W / 26)));
+        pts = [];
+        for (var i = 0; i < count; i++) {
+          pts.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25 });
+        }
+      }
+      function hexA(hex, a) {
+        hex = hex.replace('#', '');
+        if (hex.length === 3) hex = hex.split('').map(function (c) { return c + c; }).join('');
+        var n = parseInt(hex, 16);
+        return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+      }
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        for (var i = 0; i < pts.length; i++) {
+          var p = pts[i];
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0 || p.x > W) p.vx *= -1;
+          if (p.y < 0 || p.y > H) p.vy *= -1;
+          for (var j = i + 1; j < pts.length; j++) {
+            var q = pts[j], dx = p.x - q.x, dy = p.y - q.y, d = Math.sqrt(dx * dx + dy * dy);
+            if (d < 120) {
+              ctx.strokeStyle = hexA(color, (1 - d / 120) * 0.18);
+              ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+            }
+          }
+          ctx.fillStyle = hexA(color, 0.5);
+          ctx.beginPath(); ctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2); ctx.fill();
+        }
+        raf = requestAnimationFrame(draw);
+      }
+      size(); draw();
+      window.addEventListener('resize', function () { cancelAnimationFrame(raf); size(); draw(); });
+    })();
+
+    /* ---- Command palette ---- */
+    var palette = document.getElementById('palette');
+    var palInput = document.getElementById('palInput');
+    var palList = document.getElementById('palList');
+    var items = [
+      { label: 'Journey', hint: 'Section', act: function () { go('#journey'); } },
+      { label: 'Experience', hint: 'Section', act: function () { go('#experience'); } },
+      { label: 'About', hint: 'Section', act: function () { go('#about'); } },
+      { label: 'Projects', hint: 'Section', act: function () { go('#projects'); } },
+      { label: 'Ventures', hint: 'Pop-up', act: function () { openModal('m-ventures'); } },
+      { label: 'Leadership', hint: 'Section', act: function () { go('#leadership'); } },
+      { label: 'Skills', hint: 'Section', act: function () { go('#skills'); } },
+      { label: 'Beyond work', hint: 'Section', act: function () { go('#interests'); } },
+      { label: 'Contact', hint: 'Section', act: function () { go('#contact'); } },
+      { label: 'Copy email address', hint: 'Action', act: function () { copyText('sriharit.work@gmail.com'); } },
+      { label: 'Email Srihari', hint: 'Action', act: function () { window.location.href = 'mailto:sriharit.work@gmail.com'; } }
+    ];
+    var active = 0, filtered = items.slice();
+    function copyText(t) { if (navigator.clipboard) navigator.clipboard.writeText(t).catch(function(){}); }
+    function go(sel) { var el = document.querySelector(sel); if (el) el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); }
+    function renderList() {
+      palList.innerHTML = '';
+      if (!filtered.length) { palList.innerHTML = '<div class="pal-empty">No matches</div>'; return; }
+      filtered.forEach(function (it, i) {
+        var d = document.createElement('div');
+        d.className = 'pal-item' + (i === active ? ' active' : '');
+        d.innerHTML = '<span>' + it.label + '</span><span class="pk">' + it.hint + '</span>';
+        d.addEventListener('click', function () { run(it); });
+        d.addEventListener('mousemove', function () { active = i; paint(); });
+        palList.appendChild(d);
+      });
+    }
+    function paint() {
+      Array.prototype.forEach.call(palList.children, function (c, i) { c.classList.toggle('active', i === active); });
+    }
+    function openPal() { palette.classList.add('open'); palInput.value = ''; filtered = items.slice(); active = 0; renderList(); palInput.focus(); }
+    function closePal() { palette.classList.remove('open'); }
+    function run(it) { closePal(); setTimeout(it.act, 60); }
+    document.getElementById('cmdBtn').addEventListener('click', openPal);
+    palette.addEventListener('click', function (e) { if (e.target.hasAttribute('data-close')) closePal(); });
+    palInput.addEventListener('input', function () {
+      var q = palInput.value.toLowerCase().trim();
+      filtered = items.filter(function (it) { return it.label.toLowerCase().indexOf(q) > -1; });
+      active = 0; renderList();
+    });
+    palInput.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(filtered.length - 1, active + 1); paint(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(0, active - 1); paint(); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (filtered[active]) run(filtered[active]); }
+      else if (e.key === 'Escape') { closePal(); }
+    });
+    window.addEventListener('keydown', function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); palette.classList.contains('open') ? closePal() : openPal(); }
+      else if (e.key === 'Escape') {
+        if (palette.classList.contains('open')) closePal();
+        else closeModal();
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
