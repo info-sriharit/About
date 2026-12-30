@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
-  /* Interactive single-page resume: animated canvas hero + cursor spotlight, scroll reveals,
+  /* Interactive single-page resume: full-bleed photo hero, cursor spotlight, scroll reveals,
      count-up stats, a line-graph journey timeline + clickable details modal, cmd-K palette.
-     Palette: cool paper neutrals, deep slate ink, teal accent. */
+     Dark theme only. */
   :root {
     --bg: #f4f5f6;
     --surface: #ffffff;
@@ -82,12 +82,19 @@
   /* Header */
   header {
     position: sticky; top: 0; z-index: 40;
+    background: transparent; backdrop-filter: none; border-bottom: 1px solid transparent;
+    transition: background .3s ease, border-color .3s ease, backdrop-filter .3s ease;
+  }
+  header.scrolled {
     background: color-mix(in srgb, var(--bg) 85%, transparent);
     backdrop-filter: saturate(140%) blur(10px);
     border-bottom: 1px solid var(--line);
   }
   .bar { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 14px; }
   .brand { font-family: var(--display); font-weight: 600; font-size: 1.05rem; letter-spacing: -.01em; }
+  header:not(.scrolled) .brand, header:not(.scrolled) nav a { color: #fff; text-shadow: 0 1px 14px rgba(0,0,0,.45); }
+  header:not(.scrolled) nav a:hover { color: #fff; }
+  header:not(.scrolled) .icon-btn { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.4); color: #fff; }
   nav { display: flex; align-items: center; gap: 20px; }
   .nav-links { display: flex; gap: 20px; }
   nav a { color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 500; }
@@ -119,6 +126,34 @@
   .spot > .spotlight { z-index: 0; }
   .spot > *:not(.spotlight) { position: relative; z-index: 1; }
   .spot:hover > .spotlight { opacity: 1; }
+
+  /* ===== Full-bleed photo hero ===== */
+  .photo-hero { position: relative; width: 100%; height: clamp(520px, 82vh, 760px); overflow: hidden; background: #0b0f12; }
+  .ph-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
+  .ph-overlay {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(to top, rgba(8,11,14,.96) 0%, rgba(8,11,14,.55) 30%, rgba(8,11,14,.08) 55%, rgba(8,11,14,.30) 100%),
+      linear-gradient(to right, rgba(8,11,14,.55), rgba(8,11,14,0) 62%);
+  }
+  .ph-content { position: absolute; left: 0; right: 0; bottom: 74px; z-index: 2; }
+  .photo-hero h1 {
+    color: #fff; -webkit-text-fill-color: #fff; background: none; margin: 16px 0 14px;
+    text-shadow: 0 2px 30px rgba(0,0,0,.35);
+  }
+  .photo-hero .eyebrow { background: rgba(255,255,255,.16); color: #fff; backdrop-filter: blur(4px); }
+  .ph-sub { color: rgba(255,255,255,.86); max-width: 56ch; font-size: clamp(1rem, 2.4vw, 1.22rem); line-height: 1.55; margin: 0 0 26px; }
+  .ph-sub strong { color: #fff; font-weight: 600; }
+  .photo-hero .btn.ghost.light { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.4); color: #fff; }
+  .photo-hero .btn.ghost.light:hover { background: rgba(255,255,255,.2); border-color: #fff; color: #fff; }
+  .ph-tags { position: absolute; left: 0; right: 0; bottom: 26px; z-index: 2; display: flex; flex-wrap: wrap; gap: 14px 30px; }
+  .ph-tags span { color: rgba(255,255,255,.72); font-size: .72rem; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; }
+  @media (max-width: 620px) {
+    .photo-hero { height: 88vh; }
+    .ph-content { bottom: 86px; }
+    .ph-tags { gap: 8px 18px; }
+    .ph-tags span { font-size: .64rem; letter-spacing: .1em; }
+  }
 
   .eyebrow {
     display: inline-block; font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
@@ -367,24 +402,31 @@
   </header>
 
   <main>
-    <div class="hero">
-      <canvas id="bg" aria-hidden="true"></canvas>
-      <div class="spotlight" aria-hidden="true"></div>
-      <div class="wrap">
+    <div class="photo-hero">
+      <img class="ph-img" src="profile.jpg" alt="Srihari Thota" />
+      <div class="ph-overlay" aria-hidden="true"></div>
+      <div class="ph-content wrap">
         <span class="eyebrow">Sales Enablement &middot; Capgemini India</span>
         <h1>Srihari Thota</h1>
-        <p class="lede">I turn account intelligence into <strong>won deals</strong> &mdash; building the sales content, CRM dashboards, playbooks and AI workflows that help global teams pitch sharper and close faster.</p>
+        <p class="ph-sub">Turning account intelligence into <strong>won deals</strong> &mdash; sales content, CRM dashboards, playbooks and AI workflows for global teams across Sweden, North America &amp; Europe.</p>
         <div class="actions">
           <a class="btn primary" href="#contact">Get in touch</a>
-          <a class="btn ghost" href="#journey">See my journey</a>
+          <a class="btn ghost light" href="#journey">See my journey</a>
         </div>
+      </div>
+      <div class="ph-tags wrap">
+        <span>Sales Enablement</span>
+        <span>Competitive Intelligence</span>
+        <span>AI &amp; CRM</span>
+      </div>
+    </div>
 
-        <div class="stats">
-          <div class="stat"><div class="num" data-target="100" data-prefix="&euro;" data-suffix="M">&euro;100M</div><div class="lbl">Annual revenue of each account supported</div></div>
-          <div class="stat"><div class="num" data-target="140" data-prefix="$" data-suffix="M">$140M</div><div class="lbl">Flagship deal won</div></div>
-          <div class="stat"><div class="num" data-target="200" data-suffix="+">200+</div><div class="lbl">Sellers enabled with sales content</div></div>
-          <div class="stat"><div class="num" data-target="20" data-prefix="+" data-suffix="%">+20%</div><div class="lbl">Productivity lift from AI automation</div></div>
-        </div>
+    <div class="wrap">
+      <div class="stats">
+        <div class="stat"><div class="num" data-target="100" data-prefix="&euro;" data-suffix="M">&euro;100M</div><div class="lbl">Annual revenue of each account supported</div></div>
+        <div class="stat"><div class="num" data-target="140" data-prefix="$" data-suffix="M">$140M</div><div class="lbl">Flagship deal won</div></div>
+        <div class="stat"><div class="num" data-target="200" data-suffix="+">200+</div><div class="lbl">Sellers enabled with sales content</div></div>
+        <div class="stat"><div class="num" data-target="20" data-prefix="+" data-suffix="%">+20%</div><div class="lbl">Productivity lift from AI automation</div></div>
       </div>
     </div>
 
@@ -522,6 +564,14 @@
       <section id="projects">
         <div class="sec-head reveal"><span class="idx">04</span><h2>Projects</h2></div>
         <div class="plist reveal">
+          <div class="prow">
+            <div class="prow-when">2026</div>
+            <div class="prow-main">
+              <div class="prow-title">Development Cycle of Chinese OEMs</div>
+              <div class="prow-desc">A thorough study of how Chinese OEMs develop a car in ~18 months while their European counterparts take ~5 years &mdash; unpacking the practices behind the gap.</div>
+            </div>
+            <div class="prow-arrow" aria-hidden="true">&rarr;</div>
+          </div>
           <div class="prow">
             <div class="prow-when">2023 &middot; 8 weeks</div>
             <div class="prow-main">
@@ -1020,65 +1070,15 @@
       });
     }
 
-    /* ---- Scroll progress bar ---- */
+    /* ---- Scroll progress bar + sticky-header state ---- */
     var prog = document.getElementById('progress');
+    var hdr = document.querySelector('header');
     function onScroll() {
       var h = document.documentElement.scrollHeight - window.innerHeight;
       prog.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
+      if (hdr) hdr.classList.toggle('scrolled', window.scrollY > 40);
     }
     window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
-
-    /* ---- Animated canvas network ---- */
-    (function () {
-      if (reduce) return;
-      var canvas = document.getElementById('bg');
-      var ctx = canvas.getContext('2d');
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      var pts = [], W = 0, H = 0, raf;
-      function accent() {
-        return getComputedStyle(root).getPropertyValue('--accent').trim() || '#0e7c74';
-      }
-      var color = accent();
-      function size() {
-        var r = hero.getBoundingClientRect();
-        W = r.width; H = r.height;
-        canvas.width = W * dpr; canvas.height = H * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        var count = Math.max(22, Math.min(46, Math.round(W / 26)));
-        pts = [];
-        for (var i = 0; i < count; i++) {
-          pts.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25 });
-        }
-      }
-      function hexA(hex, a) {
-        hex = hex.replace('#', '');
-        if (hex.length === 3) hex = hex.split('').map(function (c) { return c + c; }).join('');
-        var n = parseInt(hex, 16);
-        return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
-      }
-      function draw() {
-        ctx.clearRect(0, 0, W, H);
-        for (var i = 0; i < pts.length; i++) {
-          var p = pts[i];
-          p.x += p.vx; p.y += p.vy;
-          if (p.x < 0 || p.x > W) p.vx *= -1;
-          if (p.y < 0 || p.y > H) p.vy *= -1;
-          for (var j = i + 1; j < pts.length; j++) {
-            var q = pts[j], dx = p.x - q.x, dy = p.y - q.y, d = Math.sqrt(dx * dx + dy * dy);
-            if (d < 120) {
-              ctx.strokeStyle = hexA(color, (1 - d / 120) * 0.18);
-              ctx.lineWidth = 1;
-              ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
-            }
-          }
-          ctx.fillStyle = hexA(color, 0.5);
-          ctx.beginPath(); ctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2); ctx.fill();
-        }
-        raf = requestAnimationFrame(draw);
-      }
-      size(); draw();
-      window.addEventListener('resize', function () { cancelAnimationFrame(raf); size(); draw(); });
-    })();
 
     /* ---- Command palette ---- */
     var palette = document.getElementById('palette');
